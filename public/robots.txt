@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: http://TU_IP_O_DOMINIO/sitemap.xml

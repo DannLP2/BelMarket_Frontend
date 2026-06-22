@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>BelMarket | Tu Catálogo de Confianza</title>
+  <meta name="description" content="Descubre BelMarket: el catálogo premium para encontrar los mejores productos. Calidad garantizada, envíos rápidos y el mejor servicio al cliente.">
+  <meta name="keywords" content="BelMarket, catálogo, compras online, productos originales, envíos gratis, ofertas">
+  <meta name="theme-color" content="#1a1a2e">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://belmarket.com/">
+  <meta property="og:title" content="BelMarket | Tu Catálogo de Confianza">
+  <meta property="og:description" content="Descubre BelMarket: el catálogo premium para encontrar los mejores productos. Calidad garantizada y envíos rápidos.">
+  <meta property="og:image" content="https://belmarket.com/assets/images/og-image.jpg">
+
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:url" content="https://belmarket.com/">
+  <meta property="twitter:title" content="BelMarket | Tu Catálogo de Confianza">
+  <meta property="twitter:description" content="Descubre BelMarket: el catálogo premium para encontrar los mejores productos. Calidad garantizada y envíos rápidos.">
+  <meta property="twitter:image" content="https://belmarket.com/assets/images/og-image.jpg">
+
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script>
+    // Theme detection for initial splash screen
+    (function() {
+      const savedTheme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = savedTheme === 'dark' || (!savedTheme && prefersDark);
+      if (!isDark) {
+        document.documentElement.classList.add('light-mode-splash');
+      }
+    })();
+  </script>
+</head>
+<body>
+  <app-root>
+    <style>
+      body, html {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background-color: #0f172a; /* Tailwind slate-900 for dark mode */
+      }
+      .light-mode-splash body, .light-mode-splash html {
+        background-color: #f8fafc; /* slate-50 */
+      }
+      .initial-splash {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        width: 100vw;
+        background: radial-gradient(circle at center, #1e293b 0%, #020617 100%);
+        font-family: 'Outfit', sans-serif;
+        transition: background 0.3s ease;
+      }
+      .light-mode-splash .initial-splash {
+        background: radial-gradient(circle at center, #ffffff 0%, #f1f5f9 100%);
+      }
+      .splash-logo-container {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 120px;
+        height: 120px;
+        border-radius: 30px;
+        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+        box-shadow: 0 0 60px rgba(79, 70, 229, 0.4), inset 0 0 20px rgba(255,255,255,0.2);
+        animation: breathe 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        margin-bottom: 2rem;
+      }
+      .light-mode-splash .splash-logo-container {
+        background: linear-gradient(135deg, #f97316 0%, #f43f5e 100%); /* Vibrant Orange/Red for Light Mode */
+        box-shadow: 0 20px 40px rgba(249, 115, 22, 0.2);
+      }
+      .splash-logo-letter {
+        font-size: 4rem;
+        font-weight: 900;
+        color: white;
+        text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      }
+      .splash-text {
+        font-size: 1.5rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        color: white;
+        text-transform: uppercase;
+        animation: pulse-text 2s ease-in-out infinite;
+      }
+      .light-mode-splash .splash-text {
+        color: #1e293b; /* slate-800 */
+      }
+      .splash-subtext {
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.2em;
+        color: #94a3b8;
+        text-transform: uppercase;
+        margin-top: 0.5rem;
+      }
+      .light-mode-splash .splash-subtext {
+        color: #64748b; /* slate-500 */
+      }
+      .splash-loading-bar {
+        width: 150px;
+        height: 4px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 4px;
+        margin-top: 2rem;
+        overflow: hidden;
+        position: relative;
+      }
+      .light-mode-splash .splash-loading-bar {
+        background: rgba(0,0,0,0.05);
+      }
+      .splash-loading-bar::after {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; bottom: 0;
+        width: 40%;
+        background: linear-gradient(90deg, #38bdf8, #818cf8);
+        border-radius: 4px;
+        animation: sweep 1.5s ease-in-out infinite;
+      }
+      .light-mode-splash .splash-loading-bar::after {
+        background: linear-gradient(90deg, #f97316, #fb923c);
+      }
+      @keyframes breathe {
+        0%, 100% { transform: scale(1); box-shadow: 0 0 40px rgba(79, 70, 229, 0.3); }
+        50% { transform: scale(1.05); box-shadow: 0 0 80px rgba(99, 102, 241, 0.6); }
+      }
+      @keyframes sweep {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(250%); }
+      }
+      @keyframes pulse-text {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+      }
+    </style>
+    <div class="initial-splash">
+      <div class="splash-logo-container">
+        <!-- Initial branding: Shows favicon.ico while waiting for custom logo -->
+        <img id="splash-logo-img" src="favicon.ico" class="splash-logo-img" alt="Logo" 
+             style="width: 70%; height: 70%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));"
+             onerror="document.getElementById('splash-logo-letter').style.display = 'block'; this.style.display = 'none';">
+        <span id="splash-logo-letter" class="splash-logo-letter" style="display: none;">B</span>
+      </div>
+      <div class="splash-text">BelMarket</div>
+      <div class="splash-subtext">Cargando Experiencia...</div>
+      <div class="splash-loading-bar"></div>
+    </div>
+    <script>
+      // Persistent customization script for the initial splash screen
+      (function() {
+        // Updated API path to match the real environment
+        const apiUrl = 'http://localhost:8080';
+        
+        // 1. Instant Personalization from Cache
+        const cached = localStorage.getItem('app_settings_cache');
+        if (cached) {
+          try { updateSplash(JSON.parse(cached)); } catch(e) {}
+        }
+
+        // 2. Refresh Branding from Server
+        fetch(apiUrl + '/api/settings')
+          .then(res => res.text())
+          .then(text => {
+            if (!text) return;
+            const settings = JSON.parse(text);
+            localStorage.setItem('app_settings_cache', JSON.stringify(settings));
+            updateSplash(settings);
+          })
+          .catch(err => console.warn('Splash personalization check gracefully handled.'));
+
+        function updateSplash(settings) {
+          if (!settings) return;
+          
+          // Update Page Title and Text
+          if (settings.storeName) {
+            document.title = settings.storeName + ' | BelMarket';
+            const splashText = document.querySelector('.splash-text');
+            if (splashText) splashText.textContent = settings.storeName;
+            
+            const letterFallback = document.getElementById('splash-logo-letter');
+            if (letterFallback) letterFallback.textContent = settings.storeName[0].toUpperCase();
+          }
+          
+          // Progressive Logo Loading
+          const imgElement = document.getElementById('splash-logo-img');
+          const letterElement = document.getElementById('splash-logo-letter');
+          
+          if (imgElement) {
+            // Priority: Uploaded Logo -> Favicon -> Default Favicon
+            const targetUrl = settings.logoUrl || settings.faviconUrl || 'favicon.ico';
+            
+            if (targetUrl) {
+              const tempImg = new Image();
+              tempImg.src = targetUrl;
+              tempImg.onload = () => {
+                imgElement.src = targetUrl;
+                imgElement.style.display = 'block';
+                if (letterElement) letterElement.style.display = 'none';
+              };
+              tempImg.onerror = () => {
+                 // Fallback to letter if image fails but settings exist
+                 if (settings.storeName && letterElement) {
+                   imgElement.style.display = 'none';
+                   letterElement.style.display = 'block';
+                 }
+              };
+            }
+          }
+        }
+      })();
+    </script>
+  </app-root>
+</body>
+</html>

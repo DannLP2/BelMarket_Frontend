@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.angular/
+.git/
+.gitignore
+.editorconfig
+.idea/
+.vscode/
+README.md
+Dockerfile
+scratch_refactor.py

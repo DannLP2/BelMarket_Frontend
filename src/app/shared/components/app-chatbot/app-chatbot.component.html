@@ -1,0 +1,137 @@
+<ng-container *ngIf="settings()?.chatbotEnabled">
+  <!-- Professional Backdrop (Close on click outside) -->
+  <div (click)="toggleChat()" 
+       class="fixed inset-0 z-[250] bg-black/20 dark:bg-black/40 transition-opacity duration-300 ease-in-out"
+       [class.opacity-0]="!isOpen()"
+       [class.pointer-events-none]="!isOpen()">
+  </div>
+
+  <!-- Chat Window -->
+  <div class="fixed bottom-6 left-4 right-4 sm:left-auto sm:right-6 z-[260] w-auto sm:w-[380px] h-[550px] max-h-[80vh]
+             bg-white dark:bg-gray-900 rounded-[2rem] shadow-2xl
+             flex flex-col overflow-hidden border border-gray-100 dark:border-gray-800
+             origin-bottom-right transition-all duration-300 [transition-timing-function:cubic-bezier(0.175,0.885,0.32,1.275)]"
+       [class.opacity-0]="!isOpen()"
+       [class.scale-75]="!isOpen()"
+       [class.translate-y-8]="!isOpen()"
+       [class.pointer-events-none]="!isOpen()"
+       [class.opacity-100]="isOpen()"
+       [class.scale-100]="isOpen()"
+       [class.translate-y-0]="isOpen()">
+
+  <!-- Header -->
+  <div class="bg-gradient-to-r from-primary-600 to-rose-500 dark:from-gray-800 dark:to-gray-900 p-5 flex items-center justify-between text-white shrink-0 shadow-sm border-b border-transparent dark:border-gray-700/50">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-full bg-white/20 flex items-center justify-center backdrop-blur-sm shadow-inner border border-white/20">
+        <span class="material-icons-outlined text-white text-[24px]">smart_toy</span>
+      </div>
+      <div>
+        <h3 class="font-black text-lg leading-tight tracking-tight">Mía</h3>
+        <p class="text-[11px] uppercase tracking-widest text-white/90 font-bold">Asistente Virtual</p>
+      </div>
+    </div>
+    <button (click)="toggleChat()" class="text-white/80 hover:text-white hover:bg-white/20 transition-colors w-9 h-9 flex items-center justify-center rounded-full active:scale-90">
+      <span class="material-icons-outlined">close</span>
+    </button>
+  </div>
+
+  <!-- Messages Container -->
+  <div #chatContainer class="flex-1 overflow-y-auto p-5 flex flex-col gap-4 bg-gray-50 dark:bg-gray-900/50">
+
+    <div *ngFor="let msg of messages()"
+         class="flex" [ngClass]="msg.isBot ? 'justify-start' : 'justify-end'">
+
+      <!-- Bot Message -->
+      <div *ngIf="msg.isBot" class="flex gap-2.5 max-w-[85%]">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shrink-0 mt-auto shadow-md">
+           <span class="material-icons-outlined text-white text-[16px]">smart_toy</span>
+        </div>
+        <div class="bg-white dark:bg-gray-800 p-3.5 rounded-[1.25rem] rounded-bl-sm shadow-sm border border-gray-100 dark:border-gray-700/50 text-[14px] text-gray-700 dark:text-gray-300 leading-relaxed overflow-hidden">
+          <ng-container *ngFor="let seg of msg.segments">
+            <span *ngIf="seg.type === 'text'" class="whitespace-pre-wrap">{{ seg.content }}</span>
+            <span *ngIf="seg.type === 'bold'" class="font-bold text-gray-900 dark:text-white">{{ seg.content }}</span>
+            <span *ngIf="seg.type === 'italic'" class="italic">{{ seg.content }}</span>
+            
+            <!-- List Item (Inline Bullet to keep icon + text together) -->
+            <span *ngIf="seg.type === 'list-item'" class="inline-flex items-center gap-2 mr-1">
+              <span class="text-primary-500 font-black select-none">•</span>
+              <span>{{ seg.content }}</span>
+            </span>
+
+            <a *ngIf="seg.type === 'link'"
+               (click)="navigate(seg.url)"
+               class="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 font-semibold underline cursor-pointer transition-colors decoration-2 underline-offset-2">
+              {{ seg.content }}
+            </a>
+            <img *ngIf="seg.type === 'image'"
+                 [src]="seg.url" [alt]="seg.content"
+                 class="w-full max-w-[220px] max-h-[160px] object-cover rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 my-2 cursor-pointer hover:opacity-90 transition-opacity mx-auto block"
+                 (click)="navigate(seg.url)"
+                 title="Ver imagen en tamaño completo">
+          </ng-container>
+        </div>
+      </div>
+
+      <!-- User Message -->
+      <div *ngIf="!msg.isBot" class="bg-gradient-to-bl from-primary-600 to-primary-500 p-3.5 rounded-[1.25rem] rounded-br-sm shadow-md text-[14px] text-white max-w-[85%] leading-relaxed overflow-hidden">
+        <ng-container *ngFor="let seg of msg.segments">
+          <span *ngIf="seg.type === 'text'" class="whitespace-pre-wrap">{{ seg.content }}</span>
+          <span *ngIf="seg.type === 'bold'" class="font-black text-white underline decoration-white/30">{{ seg.content }}</span>
+          <span *ngIf="seg.type === 'italic'" class="italic text-white/90">{{ seg.content }}</span>
+          <a *ngIf="seg.type === 'link'"
+             (click)="navigate(seg.url)"
+             class="text-white hover:text-white font-black underline cursor-pointer transition-colors decoration-white/70 decoration-2 underline-offset-2 hover:decoration-white">
+            {{ seg.content }}
+          </a>
+          <img *ngIf="seg.type === 'image'"
+               [src]="seg.url" [alt]="seg.content"
+               class="w-full max-w-[220px] max-h-[160px] object-cover rounded-xl shadow-sm border border-white/20 my-2 cursor-pointer hover:opacity-90 transition-opacity mx-auto block"
+               (click)="navigate(seg.url)"
+               title="Ver imagen en tamaño completo">
+        </ng-container>
+      </div>
+    </div>
+
+    <!-- Typing Indicator -->
+    <div *ngIf="isTyping()" class="flex gap-2.5 max-w-[85%] justify-start">
+      <div class="w-8 h-8 rounded-full bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center shrink-0 mt-auto shadow-md">
+         <span class="material-icons-outlined text-white text-[16px]">smart_toy</span>
+      </div>
+      <div class="bg-white dark:bg-gray-800 p-4 rounded-[1.25rem] rounded-bl-sm shadow-sm border border-gray-100 dark:border-gray-700/50 flex items-center gap-1.5 h-[46px]">
+        <div class="w-2 h-2 rounded-full bg-primary-400 typing-dot"></div>
+        <div class="w-2 h-2 rounded-full bg-primary-400 typing-dot" style="animation-delay: 0.2s"></div>
+        <div class="w-2 h-2 rounded-full bg-primary-400 typing-dot" style="animation-delay: 0.4s"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Input Area -->
+  <div class="p-4 bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800 shrink-0">
+    <div class="relative flex items-center shadow-sm rounded-full bg-gray-100 dark:bg-gray-800 focus-within:ring-2 focus-within:ring-primary-500/50 focus-within:bg-white dark:focus-within:bg-gray-900 transition-all border border-transparent focus-within:border-primary-500/30">
+      <input type="text"
+             [ngModel]="inputText()"
+             (ngModelChange)="inputText.set($event)"
+             (keydown)="handleKeyPress($event)"
+             [placeholder]="isListening() ? 'Mía te está escuchando...' : 'Escribe un mensaje...'"
+             [disabled]="isTyping()"
+             class="w-full bg-transparent border-transparent py-3.5 pl-12 pr-14 text-[14px] focus:ring-0 focus:border-transparent !outline-none text-gray-700 dark:text-gray-200 disabled:opacity-50">
+
+      <!-- Voice Recognition Toggle -->
+      <button (click)="toggleVoiceRecognition()"
+              [disabled]="isTyping()"
+              class="absolute left-2 w-9 h-9 flex items-center justify-center rounded-full transition-all active:scale-95 group/voice"
+              [ngClass]="isListening() ? 'bg-rose-500 text-white listening-pulse shadow-lg shadow-rose-500/40' : 'bg-gray-200 dark:bg-gray-700 text-gray-500 hover:text-primary-600'">
+        <span class="material-icons-outlined text-[18px]">
+          {{ isListening() ? 'mic' : 'mic_none' }}
+        </span>
+      </button>
+
+      <button (click)="sendMessage()"
+              [disabled]="isTyping() || !inputText().trim()"
+              class="absolute right-2 w-10 h-10 flex items-center justify-center rounded-full bg-primary-600 text-white disabled:opacity-50 disabled:bg-gray-400 hover:bg-primary-700 active:scale-95 transition-all shadow-md">
+        <span class="material-icons-outlined text-[20px] ml-1">send</span>
+      </button>
+    </div>
+  </div>
+</div>
+</ng-container>

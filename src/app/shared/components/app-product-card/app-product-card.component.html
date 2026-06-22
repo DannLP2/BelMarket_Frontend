@@ -1,0 +1,189 @@
+<!-- FULL VARIANT (Catalog) -->
+<div *ngIf="variant === 'full'"
+     class="group relative h-[27.5rem] rounded-[2.5rem] overflow-hidden bg-gray-50 dark:bg-gray-900 shadow-sm transition-all duration-300 ease-out ring-1 ring-inset ring-black/[0.08] dark:ring-white/[0.05] cursor-pointer flex flex-col will-change-transform transform-gpu"
+     [class.grayscale]="product.stock <= 0"
+     [class.opacity-60]="product.stock <= 0"
+     [class.hover:shadow-2xl]="product.stock > 0"
+     [class.hover:-translate-y-2]="product.stock > 0"
+     [routerLink]="['/product', product.slug]">
+  
+  <!-- Image Container -->
+  <div class="h-48 md:h-56 w-full flex-shrink-0 relative overflow-hidden -mb-px">
+    <!-- Image Loader -->
+    <div class="absolute inset-0 flex items-center justify-center bg-gray-100 dark:bg-gray-800 z-0" [class.hidden]="imageLoaded()">
+      <span class="material-icons-outlined text-primary-500 text-3xl animate-spin">autorenew</span>
+    </div>
+
+    <img [src]="resolveThumbnail(product.imageUrl)" 
+         appImgFallback
+         (load)="imageLoaded.set(true)"
+         [attr.fetchpriority]="priority ? 'high' : 'auto'"
+         [attr.loading]="priority ? 'eager' : 'lazy'"
+         class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out opacity-0 transition-opacity"
+         [class.!opacity-100]="imageLoaded()">
+    
+    <!-- Hover Overlay -->
+    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-out"></div>
+    
+    <!-- Eye Icon Button -->
+    <div class="absolute inset-0 flex items-center justify-center">
+       <div class="w-14 h-14 rounded-full bg-white/25 backdrop-blur-md flex items-center justify-center text-white border border-white/30 
+                   opacity-0 group-hover:opacity-100 transform scale-75 group-hover:scale-100 
+                   transition-all duration-300 ease-out shadow-2xl shadow-black/50">
+          <span class="material-icons-outlined text-3xl drop-shadow-md">visibility</span>
+       </div>
+    </div>
+
+    <!-- Ribbon Nuevo -->
+    <div *ngIf="isNew(product.createdAt)" class="absolute top-6 -left-12 w-48 text-center bg-gradient-to-r from-rose-600 to-rose-400 dark:from-rose-500 dark:to-rose-400 text-white shadow-lg py-1 transform -rotate-45 z-40 border-y border-white/20">
+       <span class="text-[9px] font-black uppercase tracking-[0.25em] drop-shadow-md">Nuevo</span>
+    </div>
+
+    <!-- Category Tag -->
+    <div class="absolute bottom-4 left-4 flex flex-col gap-1.5 z-30">
+      <span class="px-2.5 py-1 bg-black/60 backdrop-blur-md text-white rounded-lg text-[9px] font-bold uppercase tracking-wider shadow-sm border border-white/20 w-fit">
+        {{ product.categories && product.categories.length > 0 ? product.categories[0] : 'General' }}
+      </span>
+      <span *ngIf="product.activeOffer" class="px-2.5 py-1 bg-gradient-to-r from-rose-600 to-rose-500 text-white rounded-lg text-[9px] font-black uppercase tracking-widest shadow-lg w-fit max-w-[130px] sm:max-w-[160px] flex items-center gap-1 animate-pulse">
+        <span class="material-icons-outlined text-[12px] flex-shrink-0">local_offer</span>
+        <span class="truncate">{{ product.activeOffer.title || 'OFERTA' }}</span>
+      </span>
+    </div>
+
+    <!-- Status Badges (Discount/Stock) -->
+    <div class="absolute top-3 right-3 flex flex-col items-end gap-2 z-30">
+      <!-- Favorite Button (Hover only) -->
+      <button (click)="toggleFavorite($event)" 
+              class="w-10 h-10 flex items-center justify-center rounded-xl bg-black/20 hover:bg-black/40 backdrop-blur-md text-white shadow-lg border border-white/20 transition-all active:scale-90"
+              title="Añadir a favoritos">
+        <span class="material-icons-outlined text-[24px] drop-shadow-md transition-all"
+              [class.text-rose-500]="favoriteService.isFavorite(product.id)"
+              [class.scale-110]="favoriteService.isFavorite(product.id)">
+          {{ favoriteService.isFavorite(product.id) ? 'favorite' : 'favorite_border' }}
+        </span>
+      </button>
+
+      <div *ngIf="product.activeOffer?.discountType === 'PERCENTAGE'"
+           class="px-2.5 py-1.5 bg-rose-500 text-white rounded-xl text-[11px] font-black shadow-xl border border-white/20 animate-bounce-subtle">
+        -{{ product.activeOffer?.discountValue }}%
+      </div>
+      <div *ngIf="product.stock > 0 && product.stock <= 5" 
+           class="px-3 py-1.5 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md text-rose-600 dark:text-rose-400 rounded-xl text-[10px] font-black uppercase tracking-wider shadow-lg border border-rose-100 dark:border-rose-500/20 animate-pulse">
+        ¡Solo {{product.stock}}!
+      </div>
+    </div>  
+    
+    <!-- Expand Image Button -->
+    <button (click)="handleViewImage($event)" 
+            title="Ampliar imagen"
+            class="absolute bottom-4 right-4 z-40 w-8 h-8 flex items-center justify-center rounded-full bg-black/40 hover:bg-black/80 backdrop-blur-md text-white shadow-sm border border-white/20 transition-all active:scale-95">
+      <span class="material-icons-outlined text-[18px]">fullscreen</span>
+    </button>
+  </div>
+
+  <!-- Content Area -->
+  <div class="px-5 pb-5 pt-3 flex flex-col flex-grow z-10 bg-white dark:bg-gray-900/95">
+
+    <!-- Brand + Stars Row -->
+    <div class="flex items-center justify-between w-full mb-2">
+      <span *ngIf="product.brand" class="text-[9px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em] leading-none">{{ product.brand }}</span>
+      <span *ngIf="!product.brand" class="flex-1"></span>
+      <app-rating
+        [rating]="product.averageRating || 0"
+        [reviewCount]="product.reviewCount || 0"
+        [showCount]="false"
+        [showValue]="false"
+        size="xxs">
+      </app-rating>
+    </div>
+
+    <!-- Product Name -->
+    <h3 class="font-bold text-[15px] leading-snug text-gray-900 dark:text-white line-clamp-2 mb-4 flex-grow">{{ product.name }}</h3>
+
+    <!-- Price Row -->
+    <div class="flex items-center justify-between w-full pt-3 mb-4 border-t border-gray-100 dark:border-white/10">
+      <span class="text-[10px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-widest">
+        {{ product.activeOffer ? 'Oferta' : 'Precio' }}
+      </span>
+      <app-price 
+        [value]="product.discountedPrice || product.price" 
+        [originalValue]="product.activeOffer ? product.price : undefined"
+        [isOffer]="!!product.activeOffer"
+        size="md"
+        align="end">
+      </app-price>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="w-full mt-auto" (click)="$event.stopPropagation()">
+      <button (click)="handleAddToCart()"
+              [disabled]="product.stock <= 0"
+              class="w-full h-11 rounded-2xl font-black text-[11px] uppercase tracking-[1.5px] transition-all active:scale-[0.97] disabled:opacity-50 disabled:grayscale flex items-center justify-center gap-2 group/btn 
+                     bg-brand-gradient text-white shadow-lg shadow-primary-500/25
+                     dark:bg-primary-900 dark:text-white dark:shadow-none dark:hover:bg-primary-800
+                     hover:shadow-xl hover:shadow-primary-500/35 hover:brightness-110">
+        <span class="material-icons-outlined text-[18px] transition-transform group-hover/btn:scale-125 group-hover/btn:-rotate-12 duration-200">
+          {{ product.stock <= 0 ? 'block' : 'shopping_cart' }}
+        </span>
+        <span>{{ product.stock <= 0 ? 'Agotado' : 'Agregar' }}</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MINI VARIANT (Related Products / Similar) -->
+<div *ngIf="variant === 'mini'"
+     class="group relative h-[16rem] md:h-[21rem] rounded-[2rem] overflow-hidden bg-gray-50 dark:bg-gray-900 shadow-sm transition-all duration-300 ease-out ring-1 ring-inset ring-black/[0.08] dark:ring-white/[0.05] cursor-pointer flex flex-col will-change-transform transform-gpu" 
+     [class.grayscale]="product.stock <= 0"
+     [class.opacity-60]="product.stock <= 0"
+     [class.hover:shadow-xl]="product.stock > 0"
+     [class.hover:-translate-y-2]="product.stock > 0"
+     [routerLink]="['/product', product.slug]">
+  
+  <div class="h-32 md:h-40 w-full flex-shrink-0 relative overflow-hidden -mb-px">
+    <!-- Image Loader -->
+    <div class="absolute inset-0 flex items-center justify-center bg-gray-100 dark:bg-gray-800 z-0" [class.hidden]="imageLoaded()">
+      <span class="material-icons-outlined text-primary-500 text-2xl animate-spin">autorenew</span>
+    </div>
+
+    <img [src]="resolveThumbnail(product.imageUrl)" 
+         appImgFallback
+         (load)="imageLoaded.set(true)"
+         [attr.fetchpriority]="priority ? 'high' : 'auto'"
+         [attr.loading]="priority ? 'eager' : 'lazy'"
+         class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 opacity-0 transition-opacity"
+         [class.!opacity-100]="imageLoaded()">
+    <div *ngIf="product.activeOffer" 
+         class="absolute top-3 left-3 px-2 py-1 bg-gradient-to-br from-rose-600 to-rose-500 text-white text-[7px] md:text-[8px] font-black uppercase tracking-widest rounded shadow-xl max-w-[75%] sm:max-w-[120px] flex items-center gap-1">
+      <span class="material-icons-outlined text-[10px] md:text-[12px] flex-shrink-0">local_offer</span>
+      <span class="truncate">{{ product.activeOffer.title || 'OFERTA' }}</span>
+    </div>
+
+    <!-- Mini Favorite Button -->
+    <button (click)="toggleFavorite($event)" 
+            class="absolute top-3 right-3 z-40 w-8 h-8 flex items-center justify-center rounded-lg bg-black/20 backdrop-blur-md text-white border border-white/10 transition-opacity cursor-pointer">
+      <span class="material-icons-outlined text-[18px]" [class.text-rose-500]="favoriteService.isFavorite(product.id)">
+        {{ favoriteService.isFavorite(product.id) ? 'favorite' : 'favorite_border' }}
+      </span>
+    </button>
+  </div>
+
+  <div class="p-5 md:p-6 flex flex-col h-full border-t border-subtle bg-white dark:bg-gray-800">
+    <span class="text-[9px] font-black text-primary-600 dark:text-primary-400 uppercase tracking-widest">
+      {{ product.categories && product.categories.length > 0 ? product.categories[0] : 'General' }}
+    </span>
+    <h3 class="font-bold text-xs md:text-sm text-main dark:text-white line-clamp-2 mt-1 group-hover:text-primary-600 transition-colors">
+      {{ product.name }}
+    </h3>
+    
+    <div class="mt-auto border-t border-gray-100 dark:border-white/10 pt-3 flex justify-end items-end">
+      <app-price 
+        [value]="product.discountedPrice || product.price" 
+        [originalValue]="product.activeOffer ? product.price : undefined"
+        [isOffer]="!!product.activeOffer"
+        size="sm"
+        align="end">
+      </app-price>
+    </div>
+  </div>
+</div>
